@@ -68,7 +68,22 @@ class MerkleTree {
 
 
 function verifyProof(proof, nodeHash, rootHash) {
-    // TODO Verify proof chain
+    // начинаем с хэша проверяемого узла
+    let computedHash = nodeHash;
+
+    // последовательно проходим по цепочке доказательств (proof)
+    for (const item of proof) {
+        if (item.left) {
+            // если сосед находится слева — хэшируем в порядке (hash + computedHash)
+            computedHash = concatHashes(item.hash, computedHash);
+        } else {
+            // если сосед справа — хэшируем в порядке (computedHash + hash)
+            computedHash = concatHashes(computedHash, item.hash);
+        }
+    }
+
+    // возвращаем true, если вычисленный корневой хэш совпадает с ожидаемым
+    return computedHash === rootHash;
 }
 
 

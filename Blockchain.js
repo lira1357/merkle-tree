@@ -20,22 +20,35 @@ class Block {
 
 
 class Blockchain {
-    constructor() {
-        
-        this.chain = [
-             /* TODO 1: Create the genesis block here */ 
-            ];
-    }
+  constructor() {
+    // создаём цепочку, где первый блок — генезис
+    const genesis = new Block('Genesis Block');
+    genesis.previousHash = '0'; // у первого блока нет предшественника
+    this.chain = [genesis];
+  }
 
-    addBlock(block){
-        // TODO 2 Compute block.previousHash = previousBlock.toHash()
-        this.chain.push(block)
-    }
+    addBlock(block) {
+    // получаем предыдущий блок
+    const previousBlock = this.chain[this.chain.length - 1];
+    // сохраняем его хэш в новом блоке
+    block.previousHash = previousBlock.toHash();
+    // добавляем новый блок в цепочку
+    this.chain.push(block);
+  }
 
-    isValid(){
-        // TODO 3 Check every block previous hash
-        return true;
+   isValid() {
+    // проверяем всю цепочку, начиная со второго блока
+    for (let i = 1; i < this.chain.length; i++) {
+      const current = this.chain[i];
+      const previous = this.chain[i - 1];
+
+      // пересчитываем хэш и сравниваем
+      if (current.previousHash.toString() !== previous.toHash().toString()) {
+        return false;
+      }
     }
+    return true;
+  }
 }
 
 module.exports = { Block, Blockchain };
